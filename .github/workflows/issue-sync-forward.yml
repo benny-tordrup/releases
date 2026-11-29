@@ -1,0 +1,32 @@
+name: Forward Sync Public Issues to Private Project Repositories
+
+on:
+  issues:
+    types: [opened, edited, closed, reopened, labeled]
+  issue_comment:
+    types: [created, edited]
+
+concurrency:
+  group: issue-sync-forward-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  forward-sync:
+    name: Sync Public Issue #${{ github.event.issue.number }} to Private Repo
+    runs-on: ubuntu-latest
+    if: >
+      !(github.event_name == 'issue_comment' &&
+        contains(github.event.comment.body, '<!-- SYNCED_COMMENT'))
+    env:
+      GH_TOKEN: ${{ secrets.PAT_ISSUE_SYNC }}
+      EVENT_NAME: ${{ github.event_name }}
+      EVENT_ACTION: ${{ github.event.action }}
+    steps:
+      - name: Checkout Public Releases Repository
+        uses: actions/checkout@v4
+
+      - name: Run Forward Issue Sync Engine
+        run: |
+          python3 .github/issue-sync/sync_engine.py forward \
+            --registry .github/issue-sync/projects-registry.json \
+            --event-path "$GITHUB_EVENT_PATH"

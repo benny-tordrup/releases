@@ -1,0 +1,68 @@
+name: Feature Request
+description: Suggest a new feature or enhancement for any application published by benny-tordrup
+title: "[Feature]: "
+labels: ["type:enhancement"]
+body:
+  - type: dropdown
+    id: project
+    attributes:
+      label: Application / Project
+      description: Select the application this feature suggestion is for.
+      options:
+        - MarkdownViewer
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Application Version
+      description: The version number of the application you are currently using (e.g., 0.1.0).
+      placeholder: "0.1.0"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Windows (x64)
+        - Linux (x64)
+        - macOS (x64)
+        - Other
+    validations:
+      required: false
+
+  - type: input
+    id: summary
+    attributes:
+      label: Feature Summary
+      description: One-sentence summary of the proposed feature.
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Problem or Use Case & Proposed Solution
+      description: Describe what you want to achieve and how the feature should work.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Benefit / Acceptance Criteria
+      description: How would this improve your workflow?
+    validations:
+      required: false
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Environment & Diagnostic Information
+      description: Optional environment context populated when opened from inside the application.
+      render: text
+    validations:
+      required: false

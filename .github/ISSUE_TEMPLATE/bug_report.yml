@@ -1,0 +1,80 @@
+name: Bug Report
+description: Report a user-detected bug or problem in any application published by benny-tordrup
+title: "[Bug]: "
+labels: ["type:bug"]
+body:
+  - type: dropdown
+    id: project
+    attributes:
+      label: Application / Project
+      description: Select the application where you encountered the bug.
+      options:
+        - MarkdownViewer
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Application Version
+      description: The version number of the application (e.g., 0.1.0).
+      placeholder: "0.1.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Windows (x64)
+        - Linux (x64)
+        - macOS (x64)
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: summary
+    attributes:
+      label: Short Summary
+      description: One-sentence summary of the issue.
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What Happened?
+      description: Detailed description of the problem.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Exact steps to trigger the bug.
+      placeholder: |
+        1. Open the application
+        2. Click on ...
+        3. Observe error ...
+    validations:
+      required: false
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What did you expect to happen instead?
+    validations:
+      required: false
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Environment & Diagnostic Information
+      description: Automatically populated when opened from inside the application.
+      render: text
+    validations:
+      required: false

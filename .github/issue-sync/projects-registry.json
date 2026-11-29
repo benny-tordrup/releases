@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "publicOrganization": "benny-tordrup",
+  "publicIntakeRepository": "benny-tordrup/releases",
+  "publicCommentPrefix": "/public",
+  "allowedPublicLabelPrefixes": [
+    "status:",
+    "type:",
+    "priority:",
+    "resolution:"
+  ],
+  "projects": {
+    "markdownviewer": {
+      "slug": "markdownviewer",
+      "displayName": "MarkdownViewer",
+      "projectLabel": "project:markdownviewer",
+      "privateRepository": "benny-tordrup/MDViewer",
+      "defaultPrivateLabels": [
+        "from:public-intake"
+      ],
+      "syncStateChanges": true,
+      "commentSyncMode": "opt-in-prefix"
+    }
+  }
+}

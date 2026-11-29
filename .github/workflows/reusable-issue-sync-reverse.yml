@@ -1,0 +1,41 @@
+name: Reusable Reverse Issue Sync (Private Repo -> Public Releases)
+
+on:
+  workflow_call:
+    inputs:
+      project_slug:
+        description: "Project slug matching a key in projects-registry.json (e.g., markdownviewer)"
+        required: true
+        type: string
+    secrets:
+      PAT_ISSUE_SYNC:
+        description: "Fine-Grained PAT with Issues: Read and write on benny-tordrup/releases and the private repository"
+        required: true
+
+jobs:
+  reverse-sync:
+    name: Sync Private Issue #${{ github.event.issue.number }} to Public Releases
+    runs-on: ubuntu-latest
+    if: >
+      contains(github.event.issue.body, '<!-- SYNC_SOURCE:') &&
+      !(github.event_name == 'issue_comment' &&
+        contains(github.event.comment.body, '<!-- SYNCED_COMMENT'))
+    concurrency:
+      group: issue-sync-reverse-${{ inputs.project_slug }}-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ secrets.PAT_ISSUE_SYNC }}
+      PROJECT_SLUG: ${{ inputs.project_slug }}
+    steps:
+      - name: Checkout Public Releases Sync Engine
+        uses: actions/checkout@v4
+        with:
+          repository: benny-tordrup/releases
+          path: ./public-releases-sync
+
+      - name: Run Reverse Issue Sync Engine
+        run: |
+          python3 ./public-releases-sync/.github/issue-sync/sync_engine.py reverse \
+            --registry ./public-releases-sync/.github/issue-sync/projects-registry.json \
+            --project-slug "$PROJECT_SLUG" \
+            --event-path "$GITHUB_EVENT_PATH"
