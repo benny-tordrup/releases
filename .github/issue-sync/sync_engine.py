@@ -336,6 +336,37 @@ def handle_forward_sync(
         )
 
 
+def resolve_project_for_reverse_sync(
+    registry: dict[str, Any],
+    project_slug: str,
+    src_project_slug: str,
+    repo_full_name: str = "",
+) -> tuple[str, dict[str, Any]]:
+    projects: dict[str, dict[str, Any]] = registry.get("projects", {})
+
+    for candidate in (project_slug.strip(), src_project_slug.strip()):
+        if not candidate:
+            continue
+        if candidate in projects:
+            return candidate, projects[candidate]
+        candidate_lower = candidate.lower()
+        for key, proj in projects.items():
+            if (
+                key.lower() == candidate_lower
+                or str(proj.get("slug", "")).lower() == candidate_lower
+            ):
+                return str(proj.get("slug", key)), proj
+
+    repo_lower = repo_full_name.strip().lower()
+    if repo_lower:
+        for key, proj in projects.items():
+            if str(proj.get("privateRepository", "")).strip().lower() == repo_lower:
+                return str(proj.get("slug", key)), proj
+
+    fallback_slug = project_slug.strip() or src_project_slug.strip()
+    return fallback_slug, {}
+
+
 def handle_reverse_sync(
     client: GitHubApiClient,
     registry: dict[str, Any],
@@ -350,8 +381,14 @@ def handle_reverse_sync(
 
     public_repo = src_match.group(1)
     public_num = int(src_match.group(2))
-    proj = registry.get("projects", {}).get(project_slug, {})
-    display_name = proj.get("displayName", project_slug)
+    src_project_slug = src_match.group(3)
+    repo_full_name = (event.get("repository") or {}).get("full_name") or os.environ.get(
+        "GITHUB_REPOSITORY", ""
+    )
+    resolved_slug, proj = resolve_project_for_reverse_sync(
+        registry, project_slug, src_project_slug, repo_full_name
+    )
+    display_name = proj.get("displayName", resolved_slug)
     prefix = registry.get("publicCommentPrefix", "/public").strip()
     allowed_prefixes = tuple(
         p.lower() for p in registry.get("allowedPublicLabelPrefixes", [])
@@ -470,7 +507,7 @@ def main() -> int:
 
     rev = subparsers.add_parser("reverse")
     rev.add_argument("--registry", required=True)
-    rev.add_argument("--project-slug", required=True)
+    rev.add_argument("--project-slug", required=False, default="")
     rev.add_argument("--event-path", required=True)
 
     args = parser.parse_args()

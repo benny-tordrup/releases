@@ -4,8 +4,9 @@ on:
   workflow_call:
     inputs:
       project_slug:
-        description: "Project slug matching a key in projects-registry.json (e.g., markdownviewer)"
-        required: true
+        description: "Optional project slug matching a key in projects-registry.json (auto-resolved from SYNC_SOURCE or repository name when omitted)"
+        required: false
+        default: ""
         type: string
     secrets:
       PAT_ISSUE_SYNC:
@@ -21,7 +22,7 @@ jobs:
       !(github.event_name == 'issue_comment' &&
         contains(github.event.comment.body, '<!-- SYNCED_COMMENT'))
     concurrency:
-      group: issue-sync-reverse-${{ inputs.project_slug }}-${{ github.event.issue.number }}
+      group: issue-sync-reverse-${{ inputs.project_slug || github.repository }}-${{ github.event.issue.number }}
       cancel-in-progress: false
     env:
       GH_TOKEN: ${{ secrets.PAT_ISSUE_SYNC }}

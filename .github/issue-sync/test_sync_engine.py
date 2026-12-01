@@ -684,6 +684,68 @@ class ReverseSyncTests(unittest.TestCase):
             client.calls,
         )
 
+    def test_zero_edit_reverse_sync_resolves_project_from_sync_source(self) -> None:
+        client = FakeGitHubApiClient()
+        client.set_response(
+            "GET",
+            "/repos/benny-tordrup/releases/issues/123/comments?per_page=100",
+            [],
+        )
+        event = {
+            "action": "created",
+            "issue": self.PRIVATE_ISSUE,
+            "comment": {
+                "id": 776655,
+                "body": "/public Auto-resolved without project_slug!",
+            },
+        }
+        sync_engine.handle_reverse_sync(client, SAMPLE_REGISTRY, "", event)
+
+        expected_body = (
+            "<!-- SYNCED_COMMENT: source_comment_id=776655 -->\n"
+            "**Maintainer Response (`MarkdownViewer` team):**\n\n"
+            "Auto-resolved without project_slug!"
+        )
+        self.assertIn(
+            (
+                "POST",
+                "/repos/benny-tordrup/releases/issues/123/comments",
+                {"body": expected_body},
+            ),
+            client.calls,
+        )
+
+    def test_zero_edit_reverse_sync_falls_back_to_repository_full_name(self) -> None:
+        client = FakeGitHubApiClient()
+        client.set_response(
+            "GET",
+            "/repos/benny-tordrup/releases/issues/123",
+            {"number": 123, "state": "open"},
+        )
+        issue_with_unlisted_slug = {
+            "number": 45,
+            "state": "closed",
+            "state_reason": "completed",
+            "body": "<!-- SYNC_SOURCE: repo=benny-tordrup/releases;issue=123;project=legacy-slug -->\nBody",
+        }
+        event = {
+            "action": "closed",
+            "repository": {"full_name": "benny-tordrup/mdviewer"},
+            "issue": issue_with_unlisted_slug,
+        }
+        sync_engine.handle_reverse_sync(client, SAMPLE_REGISTRY, "", event)
+
+        self.assertIn(
+            (
+                "POST",
+                "/repos/benny-tordrup/releases/issues/123/comments",
+                {
+                    "body": "<!-- SYNCED_COMMENT -->\nThis issue has been resolved and closed (`completed`) by the **MarkdownViewer** team."
+                },
+            ),
+            client.calls,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
