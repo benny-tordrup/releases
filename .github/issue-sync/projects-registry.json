@@ -20,6 +20,17 @@
       ],
       "syncStateChanges": true,
       "commentSyncMode": "opt-in-prefix"
+    },
+    "lektieplanner": {
+      "slug": "lektieplanner",
+      "displayName": "LektiePlanner",
+      "projectLabel": "project:lektieplanner",
+      "privateRepository": "benny-tordrup/LektiePlanner",
+      "defaultPrivateLabels": [
+        "from:public-intake"
+      ],
+      "syncStateChanges": true,
+      "commentSyncMode": "opt-in-prefix"
     }
   }
 }

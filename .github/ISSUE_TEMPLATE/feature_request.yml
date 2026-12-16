@@ -10,6 +10,7 @@ body:
       description: Select the application this feature suggestion is for.
       options:
         - MarkdownViewer
+        - LektiePlanner
     validations:
       required: true
 
