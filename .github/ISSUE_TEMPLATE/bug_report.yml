@@ -10,6 +10,7 @@ body:
       description: Select the application where you encountered the bug.
       options:
         - MarkdownViewer
+        - LektiePlanner
     validations:
       required: true
 
