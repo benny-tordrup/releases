@@ -1,6 +1,22 @@
 # Release Notes — MDViewer
 
 <!-- START:release-history -->
+<!-- START:version:0.5.1 -->
+## v0.5.1 (2026-12-17)
+
+_Changes Since `v0.5.0`_
+
+### Bug Fixes
+
+- fix: resolve cross-platform test failures and SDK roll-forward baseline (#15) (`7e26b3f`)
+
+### Other Changes
+
+- Feat/close file or folder (#16) (`8063534`)
+<!-- END:version:0.5.1 -->
+
+***
+
 <!-- START:version:0.5.1.1 -->
 ## v0.5.1.1 (2026-12-15)
 
